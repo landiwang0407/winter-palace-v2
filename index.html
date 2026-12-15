@@ -7,6 +7,8 @@
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
     <link rel="icon" href="data:," />
+    <link rel="preload" href="./winter.bin?v=21" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="./textures.json?v=21" as="fetch" crossorigin="anonymous" />
     <title>雪落颐和园 · 冬游</title>
     <style>
       * {
@@ -270,8 +272,21 @@
     </div>
     <button hidden id="restore">显示</button>
     <div id="load">
-      雪 落 颐 和 园<br /><small id="progress">正在布置山水</small>
+      雪 落 颐 和 园<br /><small id="progress">正在载入游览程序</small>
+      <div><button id="retry" hidden onclick="location.reload()">重新加载</button></div>
     </div>
-    <script src="./world.js"></script>
+    <script>
+      window.showLoadError = function(msg){
+        document.getElementById("progress").textContent=msg;
+        document.getElementById("retry").hidden=false;
+      };
+      window.addEventListener("error",function(){
+        if(!document.getElementById("load").hidden)showLoadError("启动失败，请换用支持 WebGL 2 的 Safari 或 Chrome");
+      });
+      setTimeout(function(){
+        if(!document.getElementById("load").hidden)showLoadError("加载较慢，可继续等待或重试");
+      },12000);
+    </script>
+    <script src="./world.js?v=21" onerror="showLoadError('网络连接失败，请重试')"></script>
   </body>
 </html>
