@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <link rel="icon" href="data:," />
+    <title>雪落颐和园 · 冬游</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #172931;
+        color: #fffbef;
+        font: 14px system-ui;
+        touch-action: none;
+        user-select: none;
+      }
+      canvas {
+        display: block;
+      }
+      #ui {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        text-shadow: 0 1px 5px #182730;
+      }
+      button,
+      select,
+      #map,
+      #joy,
+      input {
+        pointer-events: auto;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        border: none;
+      }
+      button,
+      select {
+        background: transparent;
+        padding: 10px 13px;
+        border-radius: 23px;
+      }
+      button:hover,
+      button.on,
+      select:hover {
+        background: #efe4c9;
+        color: #253036;
+        text-shadow: none;
+      }
+      option {
+        color: #192b34;
+      }
+      header {
+        position: absolute;
+        top: 28px;
+        left: 32px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      h1 {
+        font:
+          29px "Songti SC",
+          serif;
+        letter-spacing: 5px;
+        margin: 0;
+      }
+      small {
+        letter-spacing: 2px;
+        opacity: 0.86;
+      }
+      b {
+        background: #a03321;
+        border: 1px solid #f3d3a8;
+        padding: 5px;
+        font: 15px serif;
+        writing-mode: vertical-rl;
+      }
+      nav,
+      footer,
+      #map,
+      #info,
+      #joy {
+        background: #11242db8;
+        border: 1px solid #fff3;
+        backdrop-filter: blur(13px);
+      }
+      nav,
+      footer {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding: 5px;
+        border-radius: 30px;
+      }
+      nav {
+        right: 26px;
+        top: 26px;
+      }
+      footer {
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      input {
+        accent-color: #ebc689;
+        width: 64px;
+        vertical-align: middle;
+      }
+      #map {
+        position: absolute;
+        left: 30px;
+        bottom: 30px;
+        border-radius: 18px;
+        padding: 7px;
+      }
+      #info {
+        position: absolute;
+        bottom: 32px;
+        right: 28px;
+        border-radius: 12px;
+        padding: 9px 13px;
+        font: 12px monospace;
+      }
+      #hint {
+        position: absolute;
+        bottom: 92px;
+        width: 100%;
+        text-align: center;
+        letter-spacing: 1px;
+      }
+      #load {
+        position: fixed;
+        inset: 0;
+        background: #192e39;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        letter-spacing: 4px;
+      }
+      #joy {
+        display: none;
+      }
+      #restore {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        opacity: 0.45;
+        background: #192e39;
+      }
+      #ui[hidden],
+      #load[hidden] {
+        display: none;
+      }
+      @media (max-width: 960px), (pointer: coarse) {
+        header {
+          left: 13px;
+          top: 12px;
+        }
+        h1 {
+          font-size: 20px;
+        }
+        small {
+          font-size: 10px;
+        }
+        nav {
+          top: 70px;
+          right: 10px;
+        }
+        footer {
+          bottom: 13px;
+        }
+        button,
+        select {
+          font-size: 12px;
+          padding: 8px 7px;
+        }
+        #map {
+          left: auto;
+          right: 12px;
+          bottom: 77px;
+          width: 104px;
+        }
+        #info {
+          top: 14px;
+          right: 10px;
+          bottom: auto;
+        }
+        #hint {
+          display: none;
+        }
+        #joy {
+          display: block;
+          width: 100px;
+          height: 100px;
+          position: absolute;
+          bottom: 76px;
+          left: 22px;
+          border-radius: 50%;
+        }
+        #joy i {
+          position: absolute;
+          inset: 30px;
+          background: #fff9;
+          border-radius: 50%;
+        }
+        input {
+          width: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ui">
+      <header>
+        <b>冬游</b>
+        <div>
+          <h1>雪落颐和园</h1>
+          <small id="place">昆明湖</small>
+        </div>
+      </header>
+      <nav>
+        <select id="time" aria-label="时辰">
+          <option>白昼</option>
+          <option>黄昏</option>
+          <option>夜晚</option></select
+        ><select id="snow" aria-label="降雪">
+          <option>无雪</option>
+          <option>小雪</option>
+          <option selected>中雪</option>
+          <option>大雪</option></select
+        ><label
+          >风
+          <input
+            id="wind"
+            type="range"
+            min="-5"
+            max="5"
+            value="1"
+            aria-label="风向和风速" /></label
+        ><select id="quality" aria-label="画质">
+          <option>低画质</option>
+          <option>中画质</option>
+          <option>高画质</option>
+        </select>
+      </nav>
+      <canvas
+        id="map"
+        width="300"
+        height="300"
+        style="max-width: 150px"
+      ></canvas>
+      <div id="joy"><i></i></div>
+      <div id="hint">拖动环视　·　WASD 行走　·　Shift 加速　·　H 隐藏界面</div>
+      <footer>
+        <select id="spot" aria-label="地点传送"></select
+        ><button id="walk">漫游</button><button id="film">运镜</button
+        ><button id="full">全屏</button><button id="hide">沉浸</button>
+      </footer>
+      <div id="info">准备中</div>
+    </div>
+    <button hidden id="restore">显示</button>
+    <div id="load">
+      雪 落 颐 和 园<br /><small id="progress">正在布置山水</small>
+    </div>
+    <script src="./world.js"></script>
+  </body>
+</html>
